@@ -117,7 +117,9 @@
 
 - เปิด Docker Desktop ในโหมด Linux containers
 - รัน `docker compose up -d --build` จากโฟลเดอร์โปรเจกต์
-- เปิดเกมที่ `http://localhost:3002` (ผูกพอร์ตเฉพาะเครื่องนี้)
+- เปิดเกมที่ `http://localhost:3002` หรือจากเครื่องอื่นในวงแลนที่ `http://<IP เครื่องนี้>:3002` (ผูกพอร์ตที่ `0.0.0.0`)
+- เปลี่ยนการผูกพอร์ตด้วย `GEMPIRE_BIND` (เช่น `127.0.0.1` ให้เข้าได้เฉพาะเครื่องนี้) และ `GEMPIRE_PORT` (ค่าเริ่มต้น 3002)
+- Windows ต้องอนุญาตพอร์ต TCP 3002 ใน Windows Firewall สำหรับเครือข่าย Private
 - ชื่อ Compose project คือ `splender`; service คือ `gempire`; image คือ `splender-gempire:latest`
 - เก็บข้อมูลห้องใน named volume `splender_gempire-data` ที่ `/data` และรันด้วยผู้ใช้ `node`
 - คอนเทนเนอร์เริ่มใหม่อัตโนมัติด้วย `restart: unless-stopped` และตรวจสุขภาพ API ทุก 15 วินาที

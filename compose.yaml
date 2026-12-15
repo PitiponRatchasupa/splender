@@ -5,7 +5,7 @@ services:
     image: splender-gempire:latest
     build: .
     ports:
-      - "127.0.0.1:3002:3000"
+      - "${GEMPIRE_BIND:-0.0.0.0}:${GEMPIRE_PORT:-3002}:3000"
     volumes:
       - gempire-data:/data
     restart: unless-stopped
