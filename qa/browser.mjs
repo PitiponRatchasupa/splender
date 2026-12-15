@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
 import {colors,tokens} from '../engine.mjs';
+import {choose} from './strategy.mjs';
 
 const root=await mkdtemp(join(tmpdir(),'gempire-'));
 let server,browser,url;
@@ -115,7 +116,7 @@ try{
   log('all 28 optimized images load and decode');
   for(let i=1;i<4;i++)await enter(pages[i],['','นักค้าหยก','นักค้าทับทิม','นักค้าไพลิน'][i],code);
   log('2 four isolated browser contexts');
-  await pages[0].getByText('นักค้าไพลิน',{exact:true}).waitFor();
+  await pages[0].getByRole('heading',{name:'นักค้าไพลิน',exact:true}).waitFor();
   await capture(pages[0],'waiting-room');
   const guest=await contexts[3].newPage();
   await guest.goto(url);
@@ -164,6 +165,26 @@ try{
   await pages[0].getByRole('button',{name:'เริ่มเกม'}).click();
   await pages[0].getByText('ถึงตาคุณ').waitFor();
   log('7 match started');
+  for(const page of pages){
+    await page.locator('.your-identity').waitFor();
+    const state=await read(page);
+    const ownName=state.members.find(m=>m.id===state.id).name;
+    const currentName=state.members.find(m=>m.id===state.game.players[state.game.turn].id).name;
+    assert.equal(await page.locator('.your-identity strong').textContent(),ownName);
+    assert.ok((await page.locator('.turn-order [aria-current="step"]').textContent()).includes(currentName));
+    assert.equal(await page.locator('.turn-order [aria-current="step"]').count(),1);
+    assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).colorScheme),'light');
+  }
+  log('own identity, active seat and light theme agree in all four clients');
+  const clockStart=await read(pages[0]);
+  assert.ok(clockStart.game.turnDeadline>clockStart.serverNow);
+  assert.ok(clockStart.game.turnDeadline-clockStart.serverNow<=60000);
+  const countdown=pages[0].getByRole('timer');
+  const seconds=()=>countdown.getAttribute('aria-label').then(label=>Number(label.match(/\d+/)[0]));
+  const firstSeconds=await seconds();
+  await waitFor(async()=> (await seconds())<firstSeconds);
+  assert.equal((await read(pages[0])).game.turnDeadline,clockStart.game.turnDeadline,'Polling does not reset the clock');
+  log('countdown ticks down from server deadline');
   assert.equal(await pages[0].locator('.buy-badge').count(),0);
   assert.equal(await pages[0].locator('.deck-action').count(),3);
   const shownCards=await pages[0].locator('[data-card]').evaluateAll(cards=>cards.map(card=>({
@@ -172,16 +193,26 @@ try{
   assert.equal(shownCards.length,12);
   assert.ok(shownCards.every(({id,src})=>{
     const [tier,,number]=id.split('-');
-    return src==='/assets/cards/business-'+tier+'-'+(Number(number)+1)+'.webp';
+    return src==='/assets/cards/business-'+tier+'-'+(Number(number)%5+1)+'.webp';
   }));
-  assert.equal(await pages[0].locator('[data-bank=amber] img').getAttribute('src'),'/assets/gems/amber.webp');
-  assert.ok(await pages[0].locator('.bank').getByText('เลือกอัญมณีต่างสีกัน 2 เม็ด').isVisible());
+  assert.equal(await pages[0].locator('[data-bank=diamond] img').getAttribute('src'),'/assets/gems/diamond.webp');
+  assert.ok(await pages[0].locator('[data-bank=onyx] .gem-fallback.onyx').isVisible());
+  assert.ok(await pages[0].locator('.bank').getByText('เลือกอัญมณีต่างสีกัน 3 เม็ด').isVisible());
   assert.ok(await pages[0].locator('.bank').getByRole('button',{name:'เก็บอัญมณี',exact:true}).isVisible());
-  const contractCounts=await pages[0].locator('.contract .gem-count').evaluateAll(elements=>elements.map(el=>({
-    number:el.textContent,color:getComputedStyle(el).color,background:getComputedStyle(el).backgroundColor
-  })));
-  assert.equal(contractCounts.length,8);
-  assert.ok(contractCounts.every(count=>count.number==='2'&&count.color==='rgb(255, 242, 210)'&&count.background==='rgb(59, 39, 26)'));
+  const contractCounts=await pages[0].locator('.contract .gem-count').evaluateAll(elements=>{
+    const luminance=color=>{
+      const [r,g,b]=color.match(/[\d.]+/g).slice(0,3).map(Number).map(n=>{
+        const c=n/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;
+      });
+      return .2126*r+.7152*g+.0722*b;
+    };
+    return elements.map(el=>{
+      const style=getComputedStyle(el),fg=luminance(style.color),bg=luminance(style.backgroundColor);
+      return {number:el.textContent,contrast:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)};
+    });
+  });
+  assert.equal(contractCounts.length,clockStart.game.contracts.reduce((n,c)=>n+Object.keys(c.cost).length,0));
+  assert.ok(contractCounts.every(count=>['3','4'].includes(count.number)&&count.contrast>=4.5),'Noble requirements remain readable');
   await capture(pages[0],'four-player');
   assert.ok(await pages[0].evaluate(async()=>{
     await document.fonts.ready;
@@ -201,8 +232,11 @@ try{
   const chosen=initial.game.legal.find(a=>a.type==='collect');
   for(const color of chosen.colors)await pages[0].locator('[data-bank='+color+'] button').click();
   await capture(pages[0],'resource-selection');
-  await pages[0].getByRole('button',{name:'เก็บอัญมณี · 2'}).click();
+  await pages[0].getByRole('button',{name:'เก็บอัญมณี · 3'}).click();
   await waitFor(async()=> (await read(pages[0])).game.moves===1);
+  await waitFor(async()=> (await pages[0].locator('.turn-order [aria-current="step"]').textContent()).includes('นักค้าหยก'));
+  assert.equal(await pages[0].locator('.your-identity strong').textContent(),'เจ้าตลาด');
+  assert.ok((await pages[0].locator('#turn [role="status"]').textContent()).includes('ตาของ นักค้าหยก'));
   for(const c of chosen.colors)assert.equal((await read(pages[0])).game.players[0].gems[c],1);
   log('8 select and collect in browser UI');
   const active=await read(pages[1]);
@@ -215,16 +249,16 @@ try{
   assert.equal(own.length,1);assert.equal(own[0].tier,1);
   for(const page of [pages[0],pages[2],pages[3]])assert.deepEqual((await read(page)).game.players[1].reserved,[null]);
   log('10 reserve and 20 reserved card privacy in all opponent responses');
-  await pages[2].close();
+  await pages[3].close();
   await pages[0].close();
   await waitFor(async()=>{
     const s=await read(pages[1]);
-    return s.host===s.id&&!s.members[0].online&&!s.members[2].online;
+    return s.host===s.id&&!s.members[0].online&&!s.members[3].online;
   });
   log('16 and 17 disconnected seats detected; 18 host migrated');
-  pages[2]=await contexts[2].newPage();await open(pages[2]);
+  pages[3]=await contexts[3].newPage();await open(pages[3]);
   pages[0]=await contexts[0].newPage();await open(pages[0]);
-  await pages[2].getByRole('button',{name:'กลับเข้าสู่เกม'}).click();
+  await pages[3].getByRole('button',{name:'กลับเข้าสู่เกม'}).click();
   await pages[0].getByRole('button',{name:'กลับเข้าสู่เกม'}).click();
   await pages[2].getByText('ถึงตาคุณ').waitFor();
   assert.equal((await read(pages[2])).game.moves,2);
@@ -261,17 +295,7 @@ try{
     const g=state.game, i=g.turn, page=pages[i];
     const s=await read(page), p=s.game.players[i];
     const cards=[...g.market.flat(),...p.reserved];
-    const a=s.game.legal.map(a=>{
-      const card=cards.find(c=>c.id===a.id);
-      let value=-2;
-      if(a.type==='buy')value=12+card.points;
-      if(a.type==='collect'){
-        const progress=card=>Object.entries(card.cost).reduce((n,[c,cost])=>n+Math.max(0,cost-p.bonuses[c]-p.gems[c]-Number(a.colors.includes(c))),0);
-        value=5-Math.min(...cards.map(progress),5);
-      }
-      if(a.type==='reserve'&&g.bank.gold)value=3;
-      return {a,value:value+random()};
-    }).sort((a,b)=>b.value-a.value)[0].a;
+    const a=choose(s.game,random,i%3,s.game.legal);
     let result;
     if(!uiBought&&a.type==='buy'){
       const affordable=new Set(s.game.legal.filter(option=>option.type==='buy').map(option=>option.id));
@@ -296,29 +320,29 @@ try{
     assert.equal(result.status,200,JSON.stringify(result.data));
     state=result.data;
     const updated=state.game, after=updated.players[i];
-    for(const c of tokens)assert.equal(updated.bank[c]+updated.players.reduce((sum,p)=>sum+p.gems[c],0),c==='gold'?5:6);
+    for(const c of tokens)assert.equal(updated.bank[c]+updated.players.reduce((sum,p)=>sum+p.gems[c],0),c==='gold'?5:7);
     if(a.type==='reserve')reservations++;
     if(a.type==='buy'){
       purchases++;
       const card=after.owned.at(-1);
       const claimed=s.game.contracts.filter(c=>!updated.contracts.some(next=>next.id===c.id));
       assert.equal(after.score-p.score,card.points+claimed.reduce((sum,c)=>sum+c.points,0));
-      for(const c of claimed)assert.ok(c.colors.every(color=>after.bonuses[color]>=2));
+      for(const c of claimed)assert.ok(Object.entries(c.cost).every(([color,n])=>after.bonuses[color]>=n));
       const expectedGold=colors.reduce((n,c)=>n+Math.max(0,(card.cost[c]||0)-p.bonuses[c]-p.gems[c]),0);
-      assert.equal(updated.last.paid.gold,expectedGold);
+      assert.equal((updated.pending?.paid??updated.last.paid).gold,expectedGold);
       assert.equal(after.gems.gold,p.gems.gold-expectedGold);
       assert.equal(after.bonuses[card.color],p.bonuses[card.color]+1);
       if(expectedGold)gold++;
       if(colors.some(c=>card.cost[c]&&p.bonuses[c])){
-        for(const c of colors)assert.equal(updated.last.paid[c],Math.min(p.gems[c],Math.max(0,(card.cost[c]||0)-p.bonuses[c])));
+        for(const c of colors)assert.equal((updated.pending?.paid??updated.last.paid)[c],Math.min(p.gems[c],Math.max(0,(card.cost[c]||0)-p.bonuses[c])));
         discount++;
       }
     }
-    assert.ok(updated.moves<=180);
+    assert.ok(updated.moves<500);
   }
   assert.ok(uiBought&&purchases&&gold&&discount);
-  assert.ok(state.game.contracts.length<4);
-  log('9–14 purchases='+purchases+' visible reserves='+reservations+' contracts='+(4-state.game.contracts.length)+' discount='+discount+' gold='+gold+' conservation verified');
+  assert.ok(state.game.contracts.length<5);
+  log('9–14 purchases='+purchases+' visible reserves='+reservations+' contracts='+(5-state.game.contracts.length)+' discount='+discount+' gold='+gold+' conservation verified');
   const final=state.game;
   const sorted=[...final.players].sort((a,b)=>b.score-a.score||a.owned.length-b.owned.length);
   assert.deepEqual(final.rankings.map(r=>r.id),sorted.map(r=>r.id));
@@ -342,11 +366,10 @@ try{
   assert.equal((await call(pages[0],{op:'action',action:chosen,version:initial.game.version})).status,400);
   await pages[0].close();
   assert.equal((await call(pages[1],{op:'skip',version:rematch.game.version})).status,400);
-  const skip=pages[1].getByRole('button',{name:'ข้ามตาผู้เล่นออฟไลน์'});
-  await skip.click({timeout:17000});
   await waitFor(async()=> (await read(pages[1])).game.moves===1);
   assert.equal((await read(pages[1])).game.last.type,'skip');
-  log('offline active seat can be skipped by host after reconnect grace');
+  assert.equal((await read(pages[1])).game.last.reason,'offline');
+  log('offline active seat skipped automatically without a host button');
   assert.deepEqual(errors,[]);
   log('24 rematch started, memberships preserved, stale action rejected, zero page errors');
   for(const page of pages.slice(1,3)){

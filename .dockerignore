@@ -4,3 +4,7 @@ public/assets
 public/build
 qa
 .git
+.netlify
+dist
+.env
+.env.*

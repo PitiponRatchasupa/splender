@@ -1,0 +1,940 @@
+{
+  "sources": [
+    "https://raw.githubusercontent.com/bouk/splendimax/5ffcb148ee0093e3b47f612b04a1927301ff13ee/Splendor%20Cards.csv",
+    "https://raw.githubusercontent.com/seal256/splendor/263abc066c563a1c89dba4bdc408446a20ad9d1d/assets/cards.csv"
+  ],
+  "cards": [
+    {
+      "tier": 1,
+      "color": "onyx",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "azure": 1,
+        "jade": 1,
+        "ruby": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "onyx",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "azure": 2,
+        "jade": 1,
+        "ruby": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "onyx",
+      "points": 0,
+      "cost": {
+        "diamond": 2,
+        "azure": 2,
+        "ruby": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "onyx",
+      "points": 0,
+      "cost": {
+        "jade": 1,
+        "ruby": 3,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "onyx",
+      "points": 0,
+      "cost": {
+        "jade": 2,
+        "ruby": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "onyx",
+      "points": 0,
+      "cost": {
+        "diamond": 2,
+        "jade": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "onyx",
+      "points": 0,
+      "cost": {
+        "jade": 3
+      }
+    },
+    {
+      "tier": 1,
+      "color": "onyx",
+      "points": 1,
+      "cost": {
+        "azure": 4
+      }
+    },
+    {
+      "tier": 1,
+      "color": "azure",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "jade": 1,
+        "ruby": 1,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "azure",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "jade": 1,
+        "ruby": 2,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "azure",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "jade": 2,
+        "ruby": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "azure",
+      "points": 0,
+      "cost": {
+        "azure": 1,
+        "jade": 3,
+        "ruby": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "azure",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "azure",
+      "points": 0,
+      "cost": {
+        "jade": 2,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "azure",
+      "points": 0,
+      "cost": {
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 1,
+      "color": "azure",
+      "points": 1,
+      "cost": {
+        "ruby": 4
+      }
+    },
+    {
+      "tier": 1,
+      "color": "diamond",
+      "points": 0,
+      "cost": {
+        "azure": 1,
+        "jade": 1,
+        "ruby": 1,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "diamond",
+      "points": 0,
+      "cost": {
+        "azure": 1,
+        "jade": 2,
+        "ruby": 1,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "diamond",
+      "points": 0,
+      "cost": {
+        "azure": 2,
+        "jade": 2,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "diamond",
+      "points": 0,
+      "cost": {
+        "diamond": 3,
+        "azure": 1,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "diamond",
+      "points": 0,
+      "cost": {
+        "ruby": 2,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "diamond",
+      "points": 0,
+      "cost": {
+        "azure": 2,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "diamond",
+      "points": 0,
+      "cost": {
+        "azure": 3
+      }
+    },
+    {
+      "tier": 1,
+      "color": "diamond",
+      "points": 1,
+      "cost": {
+        "jade": 4
+      }
+    },
+    {
+      "tier": 1,
+      "color": "jade",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "azure": 1,
+        "ruby": 1,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "jade",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "azure": 1,
+        "ruby": 1,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "jade",
+      "points": 0,
+      "cost": {
+        "azure": 1,
+        "ruby": 2,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "jade",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "azure": 3,
+        "jade": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "jade",
+      "points": 0,
+      "cost": {
+        "diamond": 2,
+        "azure": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "jade",
+      "points": 0,
+      "cost": {
+        "azure": 2,
+        "ruby": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "jade",
+      "points": 0,
+      "cost": {
+        "ruby": 3
+      }
+    },
+    {
+      "tier": 1,
+      "color": "jade",
+      "points": 1,
+      "cost": {
+        "onyx": 4
+      }
+    },
+    {
+      "tier": 1,
+      "color": "ruby",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "azure": 1,
+        "jade": 1,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "ruby",
+      "points": 0,
+      "cost": {
+        "diamond": 2,
+        "azure": 1,
+        "jade": 1,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "ruby",
+      "points": 0,
+      "cost": {
+        "diamond": 2,
+        "jade": 1,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "ruby",
+      "points": 0,
+      "cost": {
+        "diamond": 1,
+        "ruby": 1,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 1,
+      "color": "ruby",
+      "points": 0,
+      "cost": {
+        "azure": 2,
+        "jade": 1
+      }
+    },
+    {
+      "tier": 1,
+      "color": "ruby",
+      "points": 0,
+      "cost": {
+        "diamond": 2,
+        "ruby": 2
+      }
+    },
+    {
+      "tier": 1,
+      "color": "ruby",
+      "points": 0,
+      "cost": {
+        "diamond": 3
+      }
+    },
+    {
+      "tier": 1,
+      "color": "ruby",
+      "points": 1,
+      "cost": {
+        "diamond": 4
+      }
+    },
+    {
+      "tier": 2,
+      "color": "onyx",
+      "points": 1,
+      "cost": {
+        "diamond": 3,
+        "azure": 2,
+        "jade": 2
+      }
+    },
+    {
+      "tier": 2,
+      "color": "onyx",
+      "points": 1,
+      "cost": {
+        "diamond": 3,
+        "jade": 3,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 2,
+      "color": "onyx",
+      "points": 2,
+      "cost": {
+        "azure": 1,
+        "jade": 4,
+        "ruby": 2
+      }
+    },
+    {
+      "tier": 2,
+      "color": "onyx",
+      "points": 2,
+      "cost": {
+        "jade": 5,
+        "ruby": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "onyx",
+      "points": 2,
+      "cost": {
+        "diamond": 5
+      }
+    },
+    {
+      "tier": 2,
+      "color": "onyx",
+      "points": 3,
+      "cost": {
+        "onyx": 6
+      }
+    },
+    {
+      "tier": 2,
+      "color": "azure",
+      "points": 1,
+      "cost": {
+        "azure": 2,
+        "jade": 2,
+        "ruby": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "azure",
+      "points": 1,
+      "cost": {
+        "azure": 2,
+        "jade": 3,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "azure",
+      "points": 2,
+      "cost": {
+        "diamond": 5,
+        "azure": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "azure",
+      "points": 2,
+      "cost": {
+        "diamond": 2,
+        "ruby": 1,
+        "onyx": 4
+      }
+    },
+    {
+      "tier": 2,
+      "color": "azure",
+      "points": 2,
+      "cost": {
+        "azure": 5
+      }
+    },
+    {
+      "tier": 2,
+      "color": "azure",
+      "points": 3,
+      "cost": {
+        "azure": 6
+      }
+    },
+    {
+      "tier": 2,
+      "color": "diamond",
+      "points": 1,
+      "cost": {
+        "jade": 3,
+        "ruby": 2,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 2,
+      "color": "diamond",
+      "points": 1,
+      "cost": {
+        "diamond": 2,
+        "azure": 3,
+        "ruby": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "diamond",
+      "points": 2,
+      "cost": {
+        "jade": 1,
+        "ruby": 4,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 2,
+      "color": "diamond",
+      "points": 2,
+      "cost": {
+        "ruby": 5,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "diamond",
+      "points": 2,
+      "cost": {
+        "ruby": 5
+      }
+    },
+    {
+      "tier": 2,
+      "color": "diamond",
+      "points": 3,
+      "cost": {
+        "diamond": 6
+      }
+    },
+    {
+      "tier": 2,
+      "color": "jade",
+      "points": 1,
+      "cost": {
+        "diamond": 3,
+        "jade": 2,
+        "ruby": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "jade",
+      "points": 1,
+      "cost": {
+        "diamond": 2,
+        "azure": 3,
+        "onyx": 2
+      }
+    },
+    {
+      "tier": 2,
+      "color": "jade",
+      "points": 2,
+      "cost": {
+        "diamond": 4,
+        "azure": 2,
+        "onyx": 1
+      }
+    },
+    {
+      "tier": 2,
+      "color": "jade",
+      "points": 2,
+      "cost": {
+        "azure": 5,
+        "jade": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "jade",
+      "points": 2,
+      "cost": {
+        "jade": 5
+      }
+    },
+    {
+      "tier": 2,
+      "color": "jade",
+      "points": 3,
+      "cost": {
+        "jade": 6
+      }
+    },
+    {
+      "tier": 2,
+      "color": "ruby",
+      "points": 1,
+      "cost": {
+        "diamond": 2,
+        "ruby": 2,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "ruby",
+      "points": 1,
+      "cost": {
+        "azure": 3,
+        "ruby": 2,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 2,
+      "color": "ruby",
+      "points": 2,
+      "cost": {
+        "diamond": 1,
+        "azure": 4,
+        "jade": 2
+      }
+    },
+    {
+      "tier": 2,
+      "color": "ruby",
+      "points": 2,
+      "cost": {
+        "diamond": 3,
+        "onyx": 5
+      }
+    },
+    {
+      "tier": 2,
+      "color": "ruby",
+      "points": 2,
+      "cost": {
+        "onyx": 5
+      }
+    },
+    {
+      "tier": 2,
+      "color": "ruby",
+      "points": 3,
+      "cost": {
+        "ruby": 6
+      }
+    },
+    {
+      "tier": 3,
+      "color": "onyx",
+      "points": 3,
+      "cost": {
+        "diamond": 3,
+        "azure": 3,
+        "jade": 5,
+        "ruby": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "onyx",
+      "points": 4,
+      "cost": {
+        "ruby": 7
+      }
+    },
+    {
+      "tier": 3,
+      "color": "onyx",
+      "points": 4,
+      "cost": {
+        "jade": 3,
+        "ruby": 6,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "onyx",
+      "points": 5,
+      "cost": {
+        "ruby": 7,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "azure",
+      "points": 3,
+      "cost": {
+        "diamond": 3,
+        "jade": 3,
+        "ruby": 3,
+        "onyx": 5
+      }
+    },
+    {
+      "tier": 3,
+      "color": "azure",
+      "points": 4,
+      "cost": {
+        "diamond": 7
+      }
+    },
+    {
+      "tier": 3,
+      "color": "azure",
+      "points": 4,
+      "cost": {
+        "diamond": 6,
+        "azure": 3,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "azure",
+      "points": 5,
+      "cost": {
+        "diamond": 7,
+        "azure": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "diamond",
+      "points": 3,
+      "cost": {
+        "azure": 3,
+        "jade": 3,
+        "ruby": 5,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "diamond",
+      "points": 4,
+      "cost": {
+        "onyx": 7
+      }
+    },
+    {
+      "tier": 3,
+      "color": "diamond",
+      "points": 4,
+      "cost": {
+        "diamond": 3,
+        "ruby": 3,
+        "onyx": 6
+      }
+    },
+    {
+      "tier": 3,
+      "color": "diamond",
+      "points": 5,
+      "cost": {
+        "diamond": 3,
+        "onyx": 7
+      }
+    },
+    {
+      "tier": 3,
+      "color": "jade",
+      "points": 3,
+      "cost": {
+        "diamond": 5,
+        "azure": 3,
+        "ruby": 3,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "jade",
+      "points": 4,
+      "cost": {
+        "azure": 7
+      }
+    },
+    {
+      "tier": 3,
+      "color": "jade",
+      "points": 4,
+      "cost": {
+        "diamond": 3,
+        "azure": 6,
+        "jade": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "jade",
+      "points": 5,
+      "cost": {
+        "azure": 7,
+        "jade": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "ruby",
+      "points": 3,
+      "cost": {
+        "diamond": 3,
+        "azure": 5,
+        "jade": 3,
+        "onyx": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "ruby",
+      "points": 4,
+      "cost": {
+        "jade": 7
+      }
+    },
+    {
+      "tier": 3,
+      "color": "ruby",
+      "points": 4,
+      "cost": {
+        "azure": 3,
+        "jade": 6,
+        "ruby": 3
+      }
+    },
+    {
+      "tier": 3,
+      "color": "ruby",
+      "points": 5,
+      "cost": {
+        "jade": 7,
+        "ruby": 3
+      }
+    }
+  ],
+  "nobles": [
+    {
+      "id": "noble-1",
+      "points": 3,
+      "cost": {
+        "jade": 4,
+        "ruby": 4
+      }
+    },
+    {
+      "id": "noble-2",
+      "points": 3,
+      "cost": {
+        "azure": 4,
+        "jade": 4
+      }
+    },
+    {
+      "id": "noble-3",
+      "points": 3,
+      "cost": {
+        "diamond": 4,
+        "azure": 4
+      }
+    },
+    {
+      "id": "noble-4",
+      "points": 3,
+      "cost": {
+        "diamond": 4,
+        "onyx": 4
+      }
+    },
+    {
+      "id": "noble-5",
+      "points": 3,
+      "cost": {
+        "ruby": 4,
+        "onyx": 4
+      }
+    },
+    {
+      "id": "noble-6",
+      "points": 3,
+      "cost": {
+        "diamond": 3,
+        "azure": 3,
+        "jade": 3
+      }
+    },
+    {
+      "id": "noble-7",
+      "points": 3,
+      "cost": {
+        "azure": 3,
+        "jade": 3,
+        "ruby": 3
+      }
+    },
+    {
+      "id": "noble-8",
+      "points": 3,
+      "cost": {
+        "jade": 3,
+        "ruby": 3,
+        "onyx": 3
+      }
+    },
+    {
+      "id": "noble-9",
+      "points": 3,
+      "cost": {
+        "diamond": 3,
+        "ruby": 3,
+        "onyx": 3
+      }
+    },
+    {
+      "id": "noble-10",
+      "points": 3,
+      "cost": {
+        "diamond": 3,
+        "azure": 3,
+        "onyx": 3
+      }
+    }
+  ]
+}

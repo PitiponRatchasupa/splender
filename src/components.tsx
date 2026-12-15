@@ -2,8 +2,8 @@
 import {motion} from 'motion/react';
 import {asset,cardAsset,gemNames,type GemType} from './assets';
 import {resources,type Card,type Resource,type Stock,type Tier} from './game';
-export const resourceNames:Record<Resource,string>={jade:'มรกต',ruby:'ทับทิม',azure:'ไพลิน',amber:'อำพัน',gold:'ทอง'};
-export const resourceArts:Partial<Record<Resource,GemType>>={jade:'emerald',ruby:'ruby',azure:'sapphire',amber:'amber',gold:'gold'};
+export const resourceNames:Record<Resource,string>={diamond:'เพชร',azure:'ไพลิน',jade:'มรกต',ruby:'ทับทิม',onyx:'โอนิกซ์',amber:'อำพัน',gold:'ทอง'};
+export const resourceArts:Partial<Record<Resource,GemType>>={diamond:'diamond',jade:'emerald',ruby:'ruby',azure:'sapphire',amber:'amber',gold:'gold'};
 export type GemTokenProps = {
   type:Resource|GemType;count?:number;size?:'xs'|'sm'|'md'|'lg'|'xl';selected?:boolean;disabled?:boolean;
   interactive?:boolean;onClick?:()=>void;label?:boolean;
@@ -21,7 +21,8 @@ export function GemToken({type,count,size='xs',selected=false,disabled=false,int
     :<span className={className} title={title} aria-label={title}>{inner}</span>;
 }
 export function Gems({stock,hideZero=false,label=false}:{stock:Stock;hideZero?:boolean;label?:boolean}) {
-  return <span className="gem-list">{resources.filter(type=>!hideZero||Boolean(stock[type])).map(type=><GemToken key={type} type={type} count={stock[type]??0} label={label}/>)}</span>;
+  const shown:Resource[]=stock.amber!==undefined?['jade','ruby','azure','amber','gold']:resources;
+  return <span className="gem-list">{shown.filter(type=>!hideZero||Boolean(stock[type])).map(type=><GemToken key={type} type={type} count={stock[type]??0} label={label}/>)}</span>;
 }
 const names:Record<Tier,string[]>={1:['เหมืองเชิงเขา','โรงร่อนอัญมณี','เหมืองหุบเขา','โรงสกัดแร่','ตลาดเชิงผา'],
   2:['สำนักเจียระไน','หอช่างทอง','โรงงานเครื่องประดับ','ห้างอัญมณี','สมาคมช่างฝีมือ'],

@@ -1,0 +1,20 @@
+name: splender
+
+services:
+  gempire:
+    image: splender-gempire:latest
+    build: .
+    ports:
+      - "127.0.0.1:3002:3000"
+    volumes:
+      - gempire-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api',{method:'POST',body:JSON.stringify({op:'browse'})}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  gempire-data:

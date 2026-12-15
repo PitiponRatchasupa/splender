@@ -10,7 +10,7 @@ import {createRoot} from 'react-dom/client';
 import {animate,motion,MotionConfig,useReducedMotion} from 'motion/react';
 import {asset,cardAsset,gemNames,type GemType} from './assets';
 import {BusinessCard,cardName,Deck,GemToken,Gems,Ornament,resourceNames} from './components';
-import {quote,resources,sum,type Action,type Card,type RequestData,type Resource,type Room,type Session,type Tier} from './game';
+import {quote,resources,legacyResources,sum,type Stock,type Action,type Card,type RequestData,type Resource,type Room,type Session,type Tier} from './game';
 
 type View = 'main'|'create'|'join'|'browse'|'rules'|'settings';
 type Notice = {text:string;connection?:boolean};
@@ -55,10 +55,11 @@ function Avatar({name}:{name:string}){
 function Rules() {
   return <>
     <h2>วิธีเล่น</h2>
-    <p>ในแต่ละตา เลือกเก็บอัญมณีต่างสีกันสองเม็ดเมื่อคลังและพื้นที่ในมือเอื้ออำนวย ซื้อการ์ด จองการ์ด หรือคืนอัญมณีหนึ่งเม็ด ถือได้สูงสุดเก้าเม็ดและจองได้สองใบ</p>
-    <p>การจองให้ทองหนึ่งเม็ดเมื่อคลังยังมีทองและมือยังมีที่ว่าง ทองใช้แทนสีที่ขาด การ์ดที่ซื้อให้ส่วนลดถาวรตามสี และสัญญาสำเร็จอัตโนมัติเมื่อมีโบนัสครบสองใบในแต่ละสีที่กำหนด</p>
-    <p>เมื่อมีผู้เล่นถึง 12 คะแนน ให้เล่นจนครบรอบ เกมจบเมื่อครบ 45 รอบเช่นกัน คะแนนสูงสุดชนะ หากคะแนนเท่ากันให้ผู้ที่ซื้อการ์ดน้อยกว่าอยู่ก่อน หากยังเท่ากันให้ครองอันดับร่วม</p>
-    <p>เจ้าของห้องข้ามตาผู้เล่นที่ออฟไลน์อย่างน้อย 12 วินาทีได้</p>
+    <p>Splendor พื้นฐาน: ในแต่ละเทิร์นทำหนึ่งอย่าง เก็บ 3 เม็ดต่างสี หรือ 2 เม็ดสีเดียวเมื่อคลังสีนั้นมีอย่างน้อย 4 เม็ด ซื้อการ์ด หรือจองการ์ด ห้ามเก็บทองโดยตรง หากคลังมีสีไม่ครบสามสีจึงเก็บต่างสีได้เท่าที่มี</p>
+    <p>จองได้สูงสุด 3 ใบ เลือกจากตลาดหรือกองคว่ำและรับทองหนึ่งเม็ดถ้าคลังยังมี แม้ในมือมี 10 เม็ดก็จองและรับทองได้ จากนั้นเลือกคืนส่วนเกินให้เหลือไม่เกิน 10 เม็ดรวมทองภายในเทิร์นเดิม ทองใช้แทนสีใดก็ได้ และเลือกใช้แทนสีที่มีอยู่แล้วได้ด้วย</p>
+    <p>การ์ดที่ซื้อให้ส่วนลดถาวรตามสี เมื่อจบเทิร์นจะตรวจโบนัสตามเงื่อนไขขุนนาง รับได้หนึ่งใบต่อเทิร์น ถ้าครบหลายใบให้เลือกหนึ่งใบ ขุนนางแต่ละใบให้ 3 คะแนนโดยไม่เสียการเล่น</p>
+    <p>เมื่อมีผู้เล่นถึง 15 คะแนน ให้เล่นจนครบรอบเพื่อให้ทุกคนมีจำนวนเทิร์นเท่ากัน คะแนนสูงสุดชนะ หากเท่ากันผู้ที่ซื้อการ์ดน้อยกว่าชนะ หากยังเท่ากันให้ครองอันดับร่วม ไม่มีเพดาน 45 รอบ ผู้เล่นที่อายุน้อยที่สุดเริ่มก่อน โดยเจ้าของห้องเลือกผู้เริ่มในห้องรอ</p>
+    <p>กติกาเพิ่มเติมสำหรับออนไลน์: แต่ละเทิร์นมีเวลา 60 วินาที เมื่อหมดเวลาจะข้ามอัตโนมัติ หากกำลังคืนส่วนเกินหรือเลือกขุนนาง ระบบจะทำขั้นตอนที่เหลือให้ก่อนจบเทิร์น ผู้เล่นที่ขาดการเชื่อมต่อประมาณ 12 วินาทีถือว่าออฟไลน์และถูกข้าม หากทุกคนออฟไลน์ เกมจะรอจนมีคนกลับมา</p>
     <h3>ทรัพยากรในแมตช์</h3><div className="gem-list">{resources.map(type=><GemToken key={type} type={type} size="sm" label/>)}</div>
     <h3>ภาพอัญมณีในคอลเลกชัน</h3><div className="gem-list">{(Object.keys(gemNames) as GemType[]).map(type=><GemToken key={type} type={type} size="md" label/>)}</div>
   </>;
@@ -71,6 +72,21 @@ function soundTurn() {
     oscillator.connect(gain).connect(audio.destination);oscillator.start();oscillator.stop(audio.currentTime+.23);
     oscillator.onended=()=>{void audio.close();};
   } catch { /* Browser may block audio before interaction. */ }
+}
+function TurnCountdown({deadline,serverNow}:{deadline:number|null;serverNow:number}) {
+  const [seconds,setSeconds]=useState(60);
+  useEffect(()=>{
+    const end=performance.now()+Math.max(0,(deadline??serverNow)-serverNow);
+    const update=()=>setSeconds(Math.max(0,Math.ceil((end-performance.now())/1000)));
+    update();
+    const timer=setInterval(update,200);
+    return ()=>clearInterval(timer);
+  },[deadline,serverNow]);
+  return <div className={'turn-countdown'+(seconds<=10?' urgent':'')} role="timer" aria-live="off" aria-label={'เวลาเทิร์นเหลือ '+seconds+' วินาที'}>
+    <span>เวลาเทิร์น</span><strong>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</strong>
+    <span className="countdown-track" aria-hidden="true"><span style={{width:(seconds/60*100)+'%'}}/></span>
+    {seconds===0&&<small>กำลังเปลี่ยนเทิร์น</small>}
+  </div>;
 }
 function useTableMotion(room:Room|null,sound:boolean) {
   const reduced=useReducedMotion();
@@ -140,6 +156,9 @@ function App() {
   const [listed,setListed]=useState<{code:string;members:number}[]>([]);
   const [sound,setSound]=useState(localStorage.getItem('gempire-sound')==='true');
   const [selection,setSelection]=useState<Resource[]>([]);
+  const [collectMode,setCollectMode]=useState<'different'|'same'>('different');
+  const [goldInstead,setGoldInstead]=useState<Stock>({});
+  const [firstPlayer,setFirstPlayer]=useState('');
   const [inspected,setInspected]=useState<string|null>(null);
   const [opponents,setOpponents]=useState(false);
   const inFlight=useRef(false);
@@ -149,6 +168,9 @@ function App() {
   const game=room?.game;
   const me=game?.players.find(p=>p.id===room?.id);
   const mine=game?.players[game.turn].id===room?.id;
+  const baseRules=game?.rulesVersion==='splendor-base-v1';
+  const tableResources=baseRules?resources:legacyResources;
+  const firstPlayerId=room?.members.some(m=>m.id===firstPlayer)?firstPlayer:room?.members[0]?.id;
   useTableMotion(room,sound);
   useEffect(()=>{
     let active=true;
@@ -226,6 +248,8 @@ function App() {
     }
   },[Boolean(game),Boolean(room)]);
   useEffect(()=>{setSelection([]);},[game?.version]);
+  useEffect(()=>{setGoldInstead({});},[inspected,game?.version]);
+  useEffect(()=>{if(game?.phase&&game.phase!=='action')setInspected(null);},[game?.phase]);
   async function send(input:RequestData) {
     if(inFlight.current)return;
     inFlight.current=true;revision.current++;setBusy(true);
@@ -249,17 +273,18 @@ function App() {
   const selectedCard=game&&inspected?[...game.market.flat(),...(me?.reserved??[]),...(me?.owned??[])].find(c=>c?.id===inspected):null;
   const ownedCard=Boolean(me?.owned.some(card=>card.id===inspected));
   const opponent=game?.players.find(p=>p.id===opponentId);
-  const preview=me&&selectedCard?quote(me,selectedCard):null;
+  const preview=me&&selectedCard?quote(me,selectedCard,baseRules?goldInstead:{}):null;
   const buy=game?.legal.find(a=>a.type==='buy'&&a.id===inspected);
   const reserve=game?.legal.find(a=>a.type==='reserve'&&a.id===inspected);
   const reserved=Boolean(me?.reserved.some(card=>card?.id===inspected));
   const collection=game?.legal.filter(a=>a.type==='collect')??[];
-  const collect=collection.find(a=>a.colors?.length===selection.length&&a.colors.every(c=>selection.includes(c)));
+  const collect=collection.find(a=>a.colors?.length===selection.length&&[...a.colors].sort().join() === [...selection].sort().join());
+  const modeCollection=collection.filter(a=>!baseRules||(collectMode==='same'?new Set(a.colors).size===1&&a.colors?.length===2:new Set(a.colors).size===a.colors?.length));
   const amountToCollect=collection[0]?.colors?.length??0;
-  const bankHint=!mine?'รอผู้เล่นคนอื่น':amountToCollect===2?'เลือกอัญมณีต่างสีกัน 2 เม็ด':amountToCollect===1?'เลือกอัญมณี 1 เม็ด':'ตอนนี้เก็บอัญมณีไม่ได้';
+  const bankHint=!mine?'รอผู้เล่นคนอื่น':game?.phase==='return'?'คืนส่วนเกินให้เหลือ 10 เม็ด':game?.phase==='noble'?'เลือกขุนนางก่อนจบเทิร์น':baseRules?(collectMode==='same'?'เลือกสีที่คลังมีอย่างน้อย 4 เม็ด เพื่อหยิบ 2 เม็ด':modeCollection.length?'เลือกอัญมณีต่างสีกัน '+modeCollection[0].colors?.length+' เม็ด':'ตอนนี้เก็บต่างสีไม่ได้'):amountToCollect===2?'เลือกอัญมณีต่างสีกัน 2 เม็ด':amountToCollect===1?'เลือกอัญมณี 1 เม็ด':'ตอนนี้เก็บอัญมณีไม่ได้';
   const collectionControls=<>
     <button className="gold-button" disabled={!collect||busy} onClick={()=>collect&&action(collect)}>เก็บอัญมณี{selection.length?' · '+selection.length:''}</button>
-    {selection.length>0&&<motion.span className="selection-preview gem-list" initial={{opacity:0,y:5}} animate={{opacity:1,y:0}} aria-label="อัญมณีที่เลือก">{selection.map(type=><GemToken key={type} type={type} count={1}/>)}</motion.span>}
+    {selection.length>0&&<motion.span className="selection-preview gem-list" initial={{opacity:0,y:5}} animate={{opacity:1,y:0}} aria-label="อัญมณีที่เลือก">{[...new Set(selection)].map(type=><GemToken key={type} type={type} count={selection.filter(c=>c===type).length}/>)}</motion.span>}
     {selection.length>0&&<button className="clear-selection" onClick={()=>setSelection([])}>ยกเลิกเลือก</button>}
   </>;
   const member=room?.members.find(m=>m.id===room.id);
@@ -302,8 +327,9 @@ function App() {
           <PlayerStatus online={m.online} ready={m.ready}/>
           {room.host===room.id&&m.id!==room.id&&<button onClick={()=>{setTarget(m.id);setConfirmKick(false);}}>จัดการ</button>}</motion.article>)}
           {Array.from({length:4-room.members.length},(_,i)=><article className="empty-seat" key={'empty'+i}><span className="avatar">·</span><span>รอผู้เล่น</span></article>)}</div>
+        {room.host===room.id&&<label className="first-player">ผู้เริ่มเกม (เลือกผู้ที่อายุน้อยที่สุด)<select aria-label="ผู้เริ่มเกม" value={firstPlayerId} onChange={e=>setFirstPlayer(e.target.value)}>{room.members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
         <div className="controls lobby-actions"><button disabled={busy} onClick={()=>void send({op:'ready',ready:!member?.ready})}>{member?.ready?'ยกเลิกพร้อม':'พร้อม'}</button>
-          {room.host===room.id&&room.members.length>=2&&room.members.every(m=>m.ready&&m.online)&&<button className="gold-button" disabled={busy} onClick={()=>void send({op:'start'})}>เริ่มเกม</button>}</div>
+          {room.host===room.id&&room.members.length>=2&&room.members.every(m=>m.ready&&m.online)&&<button className="gold-button" disabled={busy} onClick={()=>void send({op:'start',firstPlayer:firstPlayerId})}>เริ่มเกม</button>}</div>
       </OrnatePanel>
       <IconButton label="กลับเมนูหลัก" onClick={returnToMenu}>←</IconButton>
     </main>}
@@ -315,13 +341,24 @@ function App() {
         <ol id="rankings">{game.rankings.map(r=><li key={r.id} value={r.rank}><Avatar name={playerName(r.id)}/><strong>{playerName(r.id)}</strong>
           <span>{r.score} คะแนน · {r.cards} ใบ</span><Gems stock={game.players.find(p=>p.id===r.id)?.bonuses??{}} hideZero/></li>)}</ol>
         {room.host===room.id&&<button className="gold-button" onClick={()=>void send({op:'rematch'})}>เล่นอีกครั้ง</button>}
-      </motion.section>:<div id="turn" className={'turn glass'+(mine?' active':'')} aria-live="polite">
-        <strong>{mine?'ถึงตาคุณ':'ตาของ '+playerName(game.players[game.turn].id)}</strong>
-        <span>รอบ {Math.floor(game.moves/game.players.length)+1}{game.finalRound?' · รอบสุดท้าย':''}{offline?' · ออฟไลน์':''}</span>
-        {room.canSkip&&<button onClick={()=>void send({op:'skip',version:game.version})}>ข้ามตาผู้เล่นออฟไลน์</button>}
+      </motion.section>:<div id="turn" className={'turn glass'+(mine?' active':'')}>
+        <div className="turn-message" role="status" aria-live="polite" aria-atomic="true">
+          <span className="turn-symbol" aria-hidden="true">{mine?'✦':'◷'}</span>
+          <div><strong>{mine?'ถึงตาคุณ':'ตาของ '+playerName(game.players[game.turn].id)}</strong>
+            <p>{mine?(game.phase==='return'?'คืนอัญมณีส่วนเกินภายในเทิร์นนี้':game.phase==='noble'?'เลือกขุนนาง 1 ใบก่อนจบเทิร์น':'เลือกเก็บอัญมณี ซื้อ หรือจองการ์ดได้เลย'):'รอ '+playerName(game.players[game.turn].id)+' เล่นให้เสร็จ'}{offline?' · ผู้เล่นออฟไลน์':''}</p></div>
+        </div>
+        <TurnCountdown deadline={game.turnDeadline} serverNow={room.serverNow}/>
+        <span className="round-label">รอบ {Math.floor(game.moves/game.players.length)+1}{game.finalRound?' · รอบสุดท้าย':''}</span>
+        <div className="your-identity"><Avatar name={member?.name??''}/><div><small>คุณคือ</small><strong>{member?.name}</strong></div><b>{me.score} คะแนน</b></div>
       </div>}
-      {!game.rankings&&<><motion.section key={game.contracts.length} initial={{opacity:.55}} animate={{opacity:1}} className="contracts" aria-label="สัญญา"><h2>สัญญา</h2>{game.contracts.length?game.contracts.map(c=><article key={c.id} className="contract" title="ต้องมีส่วนลดถาวรครบตามจำนวนที่กำหนด">
-        <Gems stock={Object.fromEntries(c.colors.map(color=>[color,2]))} hideZero/><b>+{c.points}</b></article>):<small>ทำครบแล้ว</small>}</motion.section>
+      {!game.rankings&&<ol className="turn-order" aria-label="ลำดับเทิร์น">{game.players.map((p,index)=><li key={p.id}
+        className={(p.id===room.id?'is-you ':'')+(index===game.turn?'is-current':'')} aria-current={index===game.turn?'step':undefined}>
+        <span className="seat-number">{index+1}</span><span className="turn-player-name">{playerName(p.id)}{p.id===room.id&&<small> (คุณ)</small>}</span>
+        {index===game.turn&&<b>กำลังเล่น</b>}
+      </li>)}</ol>}
+      {!baseRules&&!game.rankings&&<p className="legacy-note">ห้องนี้กำลังเล่นกติกาเดิม เกมใหม่และรีแมตช์จะใช้ Splendor พื้นฐาน</p>}
+      {!game.rankings&&<><motion.section key={game.contracts.length} initial={{opacity:.55}} animate={{opacity:1}} className="contracts" aria-label={baseRules?'ขุนนาง':'สัญญา'}><h2>{baseRules?'ขุนนาง':'สัญญา'}</h2>{game.contracts.length?game.contracts.map(c=><article key={c.id} className="contract" title="จำนวนส่วนลดถาวรที่ต้องมี รับได้หนึ่งใบต่อเทิร์น">
+        <Gems stock={c.cost??Object.fromEntries((c.colors??[]).map(color=>[color,2]))} hideZero/><b>+{c.points}</b></article>):<small>รับครบแล้ว</small>}</motion.section>
       <div className="board">
         <aside className={'opponents'+(opponents?' expanded':'')} aria-label="ผู้เล่นอื่น">
           <h2>ผู้เล่นอื่น</h2><button className="opponent-toggle" aria-expanded={opponents} onClick={()=>setOpponents(!opponents)}>ผู้เล่นอื่น · {game.players.length-1}</button>
@@ -331,26 +368,28 @@ function App() {
             <div className="opponent-stock"><Gems stock={p.gems} hideZero/></div><div className="permanent"><Gems stock={p.bonuses} hideZero/></div>
           </article>)}</div>
         </aside>
-        <section id="market" aria-label="ตลาดการ์ด" className="market"><h2>ตลาดการ์ด</h2>
+        <section id="market" aria-label="ตลาดการ์ด" className="market"><div className="section-heading"><h2>ตลาดการ์ด</h2><small>แตะการ์ดเพื่อดูราคา ซื้อ หรือจอง</small></div>
           {tiers.map(tier=><div className="market-row" key={tier} aria-label={'ระดับ '+tier}>
             <Deck tier={tier} count={game.decks[tier-1]} onReserve={game.legal.some(a=>a.type==='blind'&&a.tier===tier)?()=>action({type:'blind',tier}):undefined}/>
             {game.market[tier-1].map(card=><BusinessCard key={card.id} card={card} affordable={game.legal.some(a=>a.type==='buy'&&a.id===card.id)} onInspect={()=>setInspected(card.id)}/>)}
           </div>)}
         </section>
-        <aside className="bank" aria-label="คลังกลาง"><h2>ธนาคารอัญมณี</h2><p className="bank-hint">{bankHint}</p><button className="bank-toggle" aria-expanded={bankOpen} onClick={()=>setBankOpen(!bankOpen)}>{bankOpen?'ซ่อนธนาคารอัญมณี':'เปิดธนาคารอัญมณี'}</button>
-          <div className={'bank-tokens'+(!bankOpen?' collapsed':'')}>{resources.map(type=><div data-bank={type} key={type}><GemToken type={type} count={game.bank[type]??0}
-            size="lg" label selected={selection.includes(type)} interactive disabled={busy||!collection.some(a=>a.colors?.includes(type))}
-            onClick={()=>setSelection(old=>old.includes(type)?old.filter(c=>c!==type):
-              collection.some(a=>[...old,type].every(c=>a.colors?.includes(c)))?[...old,type]:[type])}/></div>)}</div><div className="bank-actions">{collectionControls}</div>
+        <aside className="bank" aria-label="คลังกลาง"><h2>ธนาคารอัญมณี</h2>
+          {baseRules&&<div className="collect-modes" aria-label="วิธีเก็บอัญมณี"><button aria-pressed={collectMode==='different'} onClick={()=>{setCollectMode('different');setSelection([]);}}>3 ต่างสี</button><button aria-pressed={collectMode==='same'} onClick={()=>{setCollectMode('same');setSelection([]);}}>2 สีเดียว</button></div>}
+          <p className="bank-hint">{bankHint}</p><button className="bank-toggle" aria-expanded={bankOpen} onClick={()=>setBankOpen(!bankOpen)}>{bankOpen?'ซ่อนธนาคารอัญมณี':'เปิดธนาคารอัญมณี'}</button>
+          <div className={'bank-tokens'+(!bankOpen?' collapsed':'')}>{tableResources.map(type=><div data-bank={type} key={type}><GemToken type={type} count={game.bank[type]??0}
+            size="lg" label selected={selection.includes(type)} interactive disabled={busy||!modeCollection.some(a=>a.colors?.includes(type))}
+            onClick={()=>setSelection(old=>baseRules&&collectMode==='same'?[type,type]:old.includes(type)?old.filter(c=>c!==type):
+              modeCollection.some(a=>[...old,type].every(c=>a.colors?.includes(c)))?[...old,type]:[type])}/></div>)}</div><div className="bank-actions">{collectionControls}</div>
         </aside>
       </div>
-      <section id="player-tray" className="tray glass" aria-label="ผู้เล่นปัจจุบัน">
-        <div className="tray-name"><Avatar name={member?.name??''}/><strong>{member?.name}</strong><motion.b key={me.score}
-          initial={{scale:1.14,color:'#ffe3a2'}} animate={{scale:1,color:'#efd092'}}>{me.score} คะแนน</motion.b></div>
-        <div><h3>อัญมณีของคุณ · {sum(me.gems)}/9</h3><div className="gem-list">{resources.map(type=><span key={type} data-hand={type}><GemToken type={type} count={me.gems[type]??0}/></span>)}</div></div>
-        <div className="permanent"><h3>ส่วนลดถาวร</h3><motion.div key={sum(me.bonuses)} initial={{opacity:.55}} animate={{opacity:1}}>
+      <section id="player-tray" className={'tray glass'+(mine?' your-turn':'')} aria-label="พื้นที่ของคุณ">
+        <div className="tray-name"><Avatar name={member?.name??''}/><div><small>พื้นที่ของคุณ</small><strong>{member?.name}</strong></div><motion.b key={me.score}
+          initial={{scale:1.14}} animate={{scale:1}}>{me.score} คะแนน</motion.b></div>
+        <div><h3>อัญมณีของคุณ · {sum(me.gems)}/{baseRules?10:9}</h3><div className="gem-list">{tableResources.map(type=><span key={type} data-hand={type}><GemToken type={type} count={me.gems[type]??0}/></span>)}</div></div>
+        <div className="permanent"><h3>ส่วนลดถาวร{baseRules?' · ขุนนาง '+(me.nobles?.length??0)+' ใบ':''}</h3><motion.div key={sum(me.bonuses)} initial={{opacity:.55}} animate={{opacity:1}}>
           {sum(me.bonuses)?<Gems stock={me.bonuses} hideZero/>:<small>ยังไม่มี</small>}</motion.div></div>
-        <div className="reserved"><h3>การ์ดที่คุณจอง · {me.reserved.length}/2</h3>
+        <div className="reserved"><h3>การ์ดที่คุณจอง · {me.reserved.length}/{baseRules?3:2}</h3>
           <div>{me.reserved.map(card=>card&&<button key={card.id} data-reserved={card.id} onClick={()=>setInspected(card.id)}><GemToken type={card.color}/>{cardName(card)}</button>)}
             {!me.reserved.length&&<span className="empty-reserved">ยังไม่มีการ์ดจอง</span>}</div></div>
       </section>
@@ -360,10 +399,18 @@ function App() {
         }}><option value="">คืนอัญมณี</option>{game.legal.filter(a=>a.type==='return').map(a=><option key={a.color} value={a.color}>{resourceNames[a.color!]}</option>)}</select>}
         {game.legal.some(a=>a.type==='pass')&&<button onClick={()=>action({type:'pass'})}>ผ่าน</button>}
         <button onClick={()=>setModal('owned')}>การ์ดที่ซื้อ · {me.owned.length}</button>
-        {game.last&&<span className="history">{playerName(game.last.id)} · {actionNames[game.last.type]}{game.last.paid&&<Gems stock={game.last.paid} hideZero/>}</span>}
+        {game.last&&<span className="history">{playerName(game.last.id)} · {actionNames[game.last.type]}{game.last.reason==='timeout'?' · หมดเวลา':game.last.reason==='offline'?' · ออฟไลน์':''}{game.last.paid&&<Gems stock={game.last.paid} hideZero/>}</span>}
         <button onClick={()=>setModal('rules')}>วิธีเล่น</button>
       </div></>}
     </main>}
+    {room&&game&&me&&mine&&!game.rankings&&(game.phase==='return'||game.phase==='noble')&&<Modal label={game.phase==='return'?'คืนอัญมณีส่วนเกิน':'เลือกขุนนาง'} onClose={()=>{}}>
+      <div className="phase-heading"><h2>{game.phase==='return'?'คืนอัญมณีส่วนเกิน':'เลือกขุนนาง 1 ใบ'}</h2><TurnCountdown deadline={game.turnDeadline} serverNow={room.serverNow}/></div>
+      {game.phase==='return'?<><p>คืนอีก {sum(me.gems)-10} เม็ด ให้เหลือไม่เกิน 10 เม็ดรวมทอง การคืนเป็นขั้นตอนในเทิร์นเดิม</p><div className="return-options">{game.legal.filter(a=>a.type==='return').map(a=><button key={a.color} disabled={busy} onClick={()=>action(a)}><GemToken type={a.color!} count={me.gems[a.color!]??0} label/><span>คืน 1 เม็ด</span></button>)}</div></>:<><p>คุณมีโบนัสครบหลายใบ เลือกรับได้เพียงหนึ่งใบในเทิร์นนี้ โดยไม่เสียการเล่นเพิ่ม</p><div className="noble-options">{game.legal.filter(a=>a.type==='noble').map(a=>{
+        const noble=game.contracts.find(n=>n.id===a.id)!;
+        return <button key={a.id} disabled={busy} onClick={()=>action(a)}><strong>ขุนนาง · +3 คะแนน</strong><Gems stock={noble.cost??{}} hideZero label/><span>รับขุนนางใบนี้</span></button>;
+      })}</div></>}
+      <p className="phase-note">เวลาเทิร์นยังเดินต่อ หากหมดเวลาหรือออฟไลน์ ระบบจะเลือกให้ก่อนจบเทิร์น</p>
+    </Modal>}
     {selectedCard&&preview&&<Modal label={cardName(selectedCard)} onClose={()=>setInspected(null)}>
       <div className="inspection">
         <div className={'inspection-art tier-'+selectedCard.tier}><img src={cardAsset(selectedCard.tier,selectedCard.id)} width="1536" height="1024" alt=""/><Ornament className="card-ornament"/>
@@ -378,8 +425,12 @@ function App() {
             <div><dt>ยังขาด</dt><dd>{sum(preview.missing)?<Gems stock={preview.missing} hideZero label/>:'—'}</dd></div>
           </dl>
           <p className="action-reason">{ownedCard?'คุณซื้อการ์ดใบนี้แล้ว':game?.rankings?'การแข่งขันจบแล้ว':!mine?'ยังไม่ถึงตาคุณ':!buy?'อัญมณีไม่พอสำหรับซื้อ':''}
-            {!ownedCard&&mine&&!game?.rankings&&!reserve&&<span>{reserved?' การ์ดอยู่ในมือจองแล้ว':' จองได้สูงสุดสองใบ'}</span>}</p>
-          <div className="controls">{!ownedCard&&<><button className={buy?'gold-button':undefined} disabled={!buy||busy} onClick={()=>buy&&action(buy)}>ซื้อการ์ด</button>
+            {!ownedCard&&mine&&!game?.rankings&&!reserve&&<span>{reserved?' การ์ดอยู่ในมือจองแล้ว':baseRules?' จองได้สูงสุดสามใบ':' จองได้สูงสุดสองใบ'}</span>}</p>
+          {baseRules&&buy&&!ownedCard&&<fieldset className="gold-payment"><legend>เลือกใช้ทองแทนสีที่มี (ไม่บังคับ)</legend>{resources.filter(c=>c!=='gold'&&Math.min(Math.max(0,(selectedCard.cost[c]??0)-(me?.bonuses[c]??0)),me?.gems[c]??0)>0).map(c=>{
+            const maximum=Math.min(Math.max(0,(selectedCard.cost[c]??0)-(me?.bonuses[c]??0)),me?.gems[c]??0);
+            return <label key={c}>ทองแทน{resourceNames[c]}<input type="number" min={0} max={maximum} value={goldInstead[c]??0} onChange={e=>setGoldInstead(old=>({...old,[c]:Math.max(0,Math.min(maximum,Number(e.target.value)||0))}))}/></label>;
+          })}<small>หากมีทองไม่พอ ให้ลดจำนวนทองที่เลือก</small></fieldset>}
+          <div className="controls">{!ownedCard&&<><button className={buy?'gold-button':undefined} disabled={!buy||busy||sum(preview.missing)>0} onClick={()=>buy&&action(baseRules?{...buy,payment:preview.payment}:buy)}>ซื้อการ์ด</button>
             <button className={!buy&&reserve?'gold-button':undefined} disabled={!reserve||busy} onClick={()=>reserve&&action(reserve)}>จองการ์ด</button></>}
             <button onClick={()=>setInspected(null)}>ยกเลิก</button></div>
         </div>
@@ -394,12 +445,12 @@ function App() {
     {modal&&<Modal label={modal==='rules'?'วิธีเล่น':modal==='invite'?'เชิญเข้าห้อง':modal==='owned'?'การ์ดที่ซื้อแล้ว':modal==='opponent'?'รายละเอียดผู้เล่น':'ตั้งค่า'} onClose={()=>setModal(null)}>
       {modal==='rules'?<Rules/>:modal==='invite'?<div className="invite"><h2>เชิญเข้าห้อง</h2>
         {qr&&<img src={qr} alt={'คิวอาร์โค้ดห้อง '+room?.code} width="200" height="200"/>}<p>รหัสห้อง {room?.code}</p></div>
-      :modal==='owned'?<><h2>การ์ดที่ซื้อแล้ว</h2>{me?.owned.length?resources.map(type=>{
+      :modal==='owned'?<><h2>การ์ดที่ซื้อแล้ว</h2>{me?.owned.length?tableResources.map(type=>{
         const owned=me.owned.filter(c=>c.color===type);
         return owned.length>0&&<section key={type}><h3>โบนัส {resourceNames[type]}</h3><ul>{owned.map(c=><li key={c.id}><button onClick={()=>{setModal(null);setInspected(c.id);}}>{cardName(c)} · ระดับ {c.tier} · {c.points} คะแนน</button></li>)}</ul></section>;
-      }):<p>ยังไม่มีการ์ดที่ซื้อ</p>}</>
+      }):<p>ยังไม่มีการ์ดที่ซื้อ</p>}{baseRules&&<><h3>ขุนนางที่ได้รับ · {me?.nobles?.length??0} ใบ</h3>{me?.nobles?.map(n=><p key={n.id}><Gems stock={n.cost??{}} hideZero/> · +3 คะแนน</p>)}</>}</>
       :modal==='opponent'&&opponent?<><h2>{playerName(opponent.id)} · {opponent.score} คะแนน</h2><p>จอง {opponent.reserved.length} ใบ</p>
-        <h3>อัญมณีในมือ</h3><Gems stock={opponent.gems} label/><h3>ส่วนลดถาวร</h3><Gems stock={opponent.bonuses} hideZero label/></>
+        <h3>อัญมณีในมือ</h3><Gems stock={opponent.gems} label/><h3>ส่วนลดถาวร</h3><Gems stock={opponent.bonuses} hideZero label/>{baseRules&&<p>ขุนนางที่ได้รับ {opponent.nobles?.length??0} ใบ</p>}</>
       :<><h2>ตั้งค่า</h2><label className="check"><input type="checkbox" checked={sound} onChange={e=>{setSound(e.target.checked);localStorage.setItem('gempire-sound',String(e.target.checked));}}/> เสียงแจ้งเตือนเมื่อถึงตาคุณ</label>
         {room&&<button onClick={()=>{joined.current=false;setRoom(null);setView('main');setModal(null);history.replaceState(null,'',location.pathname);}}>กลับเมนูหลัก</button>}</>}
       <div className="controls modal-close"><button onClick={()=>setModal(null)}>ปิด</button></div>

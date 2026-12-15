@@ -37,6 +37,6 @@ export const gemNames: Record<GemType,string> = {
 };
 
 export function cardAsset(tier:1|2|3,id:string) {
-  const index=Number(id.split('-').at(-1))+1;
+  const index=Number(id.split('-').at(-1))%5+1;
   return Number.isInteger(index)&&index>=1&&index<=5 ? asset(`cards/business-${tier}-${index}` as BusinessArt) : asset(`cards/tier-${tier}`);
 }

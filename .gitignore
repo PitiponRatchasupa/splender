@@ -3,3 +3,8 @@ data/
 *.tmp
 public/assets/
 public/build/
+.netlify/
+dist/
+.env
+.env.*
+!.env.example
